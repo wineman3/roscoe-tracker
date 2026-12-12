@@ -12,6 +12,7 @@ import { DestinationTracker } from "@/components/journey/destination-tracker";
 import { MiniCalendar } from "@/components/dashboard/mini-calendar";
 import { BadgeNotification } from "@/components/badges/badge-notification";
 import { StravaConnect } from "@/components/dashboard/strava-connect";
+import { WrappedButton } from "@/components/wrapped/wrapped-button";
 import { Button } from "@/components/ui/button";
 import { useEffect } from "react";
 import Image from "next/image";
@@ -63,6 +64,7 @@ export default function DashboardPage() {
             <h1 className="text-lg sm:text-2xl font-heading text-text whitespace-nowrap">Roscoe Tracker</h1>
           </div>
           <div className="flex items-center gap-1 flex-shrink-0">
+            <WrappedButton takeover />
             {user && <StravaConnect userId={user.id} />}
             {user ? (
               <Button variant="ghost" onClick={signOut}>

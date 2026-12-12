@@ -285,6 +285,57 @@ export type Database = {
           },
         ]
       }
+      wrapped: {
+        Row: {
+          computed_at: string
+          stats: Json
+          year: number
+        }
+        Insert: {
+          computed_at?: string
+          stats: Json
+          year: number
+        }
+        Update: {
+          computed_at?: string
+          stats?: Json
+          year?: number
+        }
+        Relationships: []
+      }
+      wrapped_emails: {
+        Row: {
+          sent_at: string
+          user_id: string
+          year: number
+        }
+        Insert: {
+          sent_at?: string
+          user_id: string
+          year: number
+        }
+        Update: {
+          sent_at?: string
+          user_id?: string
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wrapped_emails_year_fkey"
+            columns: ["year"]
+            isOneToOne: false
+            referencedRelation: "wrapped"
+            referencedColumns: ["year"]
+          },
+          {
+            foreignKeyName: "wrapped_emails_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       combined_miles: {
