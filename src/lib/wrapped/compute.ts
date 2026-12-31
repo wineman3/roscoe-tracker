@@ -2,7 +2,8 @@ import { DateTime } from "luxon";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/types";
 
-export const WRAPPED_TZ = "America/Chicago";
+/** Wrapped years end, and the Jan 1 job runs (05:05 UTC = 12:05am EST), at midnight Eastern. */
+export const WRAPPED_TZ = "America/New_York";
 
 export interface WrappedPerson {
   id: string;
@@ -23,7 +24,7 @@ export interface WrappedStats {
   months: { miles: number; walks: number }[];
   /** Index 0 = Monday. */
   weekdays: number[];
-  /** Index 0 = midnight, Chicago time. */
+  /** Index 0 = midnight, Eastern time. */
   hours: number[];
   topDay: { date: string; miles: number } | null;
   streak: { days: number; start: string; end: string } | null;
