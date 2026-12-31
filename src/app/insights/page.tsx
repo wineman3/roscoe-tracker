@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
 import type { Profile } from "@/lib/types";
+import { YearSelect } from "@/components/ui/year-select";
+import { useSelectedYear } from "@/hooks/use-selected-year";
 
 // ─── Sub-components ────────────────────────────────────────────────────────────
 
@@ -211,9 +213,12 @@ function UserFilter({
 function InsightsSummary({
   stats,
   selectedUserId,
+  showCurrentStreak,
 }: {
   stats: InsightsStats;
   selectedUserId: string | null;
+  /** A past year has no "current" streak; show its longest instead. */
+  showCurrentStreak: boolean;
 }) {
   const bestWalkDate = stats.bestWalk?.walked_at
     ? DateTime.fromISO(stats.bestWalk.walked_at, { zone: "local" }).toFormat(
@@ -240,11 +245,19 @@ function InsightsSummary({
           value={String(stats.totalWalks)}
           color="text-purple-600"
         />
-        <StatCard
-          label="Current Streak"
-          value={`${stats.currentStreak} day${stats.currentStreak !== 1 ? "s" : ""}`}
-          color="text-orange-500"
-        />
+        {showCurrentStreak ? (
+          <StatCard
+            label="Current Streak"
+            value={`${stats.currentStreak} day${stats.currentStreak !== 1 ? "s" : ""}`}
+            color="text-orange-500"
+          />
+        ) : (
+          <StatCard
+            label="Longest Streak"
+            value={`${stats.longestStreak} day${stats.longestStreak !== 1 ? "s" : ""}`}
+            color="text-orange-500"
+          />
+        )}
       </div>
 
       {/* Highlights */}
@@ -328,7 +341,8 @@ function InsightsSummary({
 export default function InsightsPage() {
   const { user, loading: authLoading, signOut } = useAuth();
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
-  const { profiles, stats, loading } = useInsights(selectedUserId);
+  const { year, years, setYear } = useSelectedYear();
+  const { profiles, stats, loading } = useInsights(selectedUserId, year);
 
   if (authLoading) {
     return (
@@ -363,15 +377,20 @@ export default function InsightsPage() {
 
       <main className="max-w-4xl mx-auto px-4 py-8 space-y-6">
         <Link
-          href="/"
+          href={year === years[0] ? "/" : `/?year=${year}`}
           className="inline-flex items-center gap-1 text-text/70 hover:text-text transition-colors"
         >
           &larr; Back to Dashboard
         </Link>
 
-        <div className="bg-main rounded-base border-2 border-border p-6 shadow-shadow">
-          <h2 className="text-2xl font-heading text-text">Insights</h2>
-          <p className="text-text/70 mt-1">How&apos;s Roscoe doing overall?</p>
+        <div className="bg-main rounded-base border-2 border-border p-6 shadow-shadow flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-2xl font-heading text-text">Insights</h2>
+            <p className="text-text/70 mt-1">
+              {year === "all" ? "How's Roscoe doing overall?" : `How's Roscoe's ${year} going?`}
+            </p>
+          </div>
+          <YearSelect year={year} years={years} onChange={setYear} />
         </div>
 
         {profiles.length > 0 && (
@@ -388,11 +407,17 @@ export default function InsightsPage() {
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-text" />
           </div>
         ) : stats ? (
-          <InsightsSummary stats={stats} selectedUserId={selectedUserId} />
+          <InsightsSummary
+            stats={stats}
+            selectedUserId={selectedUserId}
+            showCurrentStreak={year === "all" || year === years[0]}
+          />
         ) : (
           <Card>
             <CardContent className="py-12 text-center text-text/60">
-              No walks recorded yet. Start logging to see insights!
+              {year === "all"
+                ? "No walks recorded yet. Start logging to see insights!"
+                : `No walks in ${year} yet. Start logging to see insights!`}
             </CardContent>
           </Card>
         )}

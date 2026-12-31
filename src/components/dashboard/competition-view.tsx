@@ -2,19 +2,29 @@
 
 import { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { yearLabel, type YearFilter } from "@/lib/year";
 import type { UserStats } from "@/lib/types";
 
 interface CompetitionViewProps {
   stats: UserStats[];
   currentUserId?: string;
   combinedMiles: number;
+  allTimeMiles: number;
+  year: YearFilter;
+  /** This week / this month only make sense for the year we're in (or all time). */
+  isCurrentYear: boolean;
 }
 
 export function CompetitionView({
   stats,
   currentUserId,
   combinedMiles,
+  allTimeMiles,
+  year,
+  isCurrentYear,
 }: CompetitionViewProps) {
+  const showRecent = isCurrentYear || year === "all";
+  const title = year === "all" ? "The Competition · All time" : `The ${year} Competition`;
   const sortedStats = useMemo(
     () => [...stats].sort((a, b) => b.total_miles - a.total_miles),
     [stats],
@@ -32,7 +42,7 @@ export function CompetitionView({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>The Competition</CardTitle>
+          <CardTitle>{title}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-center py-8 text-text/60">
@@ -46,7 +56,7 @@ export function CompetitionView({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>The Competition</CardTitle>
+        <CardTitle>{title}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -104,15 +114,20 @@ export function CompetitionView({
                   </div>
                   <div className="bg-blank p-3 rounded-base border-2 border-border">
                     <p className="text-lg font-heading text-purple-600">
-                      {user.week_miles.toFixed(1)}
+                      {(showRecent
+                        ? user.week_miles
+                        : user.total_walks > 0
+                          ? user.total_miles / user.total_walks
+                          : 0
+                      ).toFixed(1)}
                     </p>
-                    <p className="text-xs text-text/60">This Week</p>
+                    <p className="text-xs text-text/60">{showRecent ? "This Week" : "Avg Walk"}</p>
                   </div>
                   <div className="bg-blank p-3 rounded-base border-2 border-border">
                     <p className="text-lg font-heading text-orange-600">
-                      {user.month_miles.toFixed(1)}
+                      {(showRecent ? user.month_miles : user.longest_walk).toFixed(1)}
                     </p>
-                    <p className="text-xs text-text/60">This Month</p>
+                    <p className="text-xs text-text/60">{showRecent ? "This Month" : "Longest Walk"}</p>
                   </div>
                 </div>
               </div>
@@ -122,11 +137,14 @@ export function CompetitionView({
 
         <div className="bg-main rounded-base border-2 border-border p-6 text-center shadow-shadow">
           <p className="text-sm font-heading mb-1 text-text/80">
-            Roscoe&apos;s Total Journey
+            {year === "all" ? "Roscoe's Total Journey" : `Roscoe's ${yearLabel(year)} Miles`}
           </p>
           <p className="text-4xl font-heading text-text">
             {combinedMiles.toFixed(1)} miles
           </p>
+          {year !== "all" && (
+            <p className="text-xs text-text/60 mt-1">{allTimeMiles.toFixed(1)} mi all time</p>
+          )}
         </div>
       </CardContent>
     </Card>
