@@ -51,7 +51,7 @@ function badgeLabel(type: string | undefined, value: number) {
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const sumMiles = (list: { miles: number }[]) => list.reduce((s, w) => s + Number(w.miles), 0);
 
-async function fetchAll<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>) {
+export async function fetchAll<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>) {
   const out: T[] = [];
   for (let from = 0; ; from += 1000) {
     const { data, error } = await page(from, from + 999);

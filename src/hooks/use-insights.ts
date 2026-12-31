@@ -3,6 +3,8 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { DateTime } from "luxon";
+import { fetchAll } from "@/lib/wrapped/compute";
+import { inYear, type YearFilter } from "@/lib/year";
 import type { Walk, Profile } from "@/lib/types";
 
 const DOW_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -35,20 +37,23 @@ export interface InsightsStats {
   dowData: DowStat[];
 }
 
-export function useInsights(selectedUserId: string | null) {
+export function useInsights(selectedUserId: string | null, year: YearFilter) {
   const [allWalks, setAllWalks] = useState<Walk[]>([]);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
-    const [walksRes, profilesRes] = await Promise.all([
-      supabase
-        .from("walks")
-        .select("*, profiles(id, display_name, avatar_color)")
-        .order("walked_at", { ascending: true }),
+    const [walks, profilesRes] = await Promise.all([
+      fetchAll<Walk>((a, b) =>
+        supabase
+          .from("walks")
+          .select("*, profiles(id, display_name, avatar_color)")
+          .order("walked_at", { ascending: true })
+          .range(a, b)
+      ),
       supabase.from("profiles").select("*"),
     ]);
-    setAllWalks(walksRes.data || []);
+    setAllWalks(walks);
     setProfiles(profilesRes.data || []);
     setLoading(false);
   }, []);
@@ -58,9 +63,10 @@ export function useInsights(selectedUserId: string | null) {
   }, [load]);
 
   const stats = useMemo<InsightsStats | null>(() => {
+    const yearWalks = allWalks.filter((w) => inYear(w.walked_at, year));
     const userWalks = selectedUserId
-      ? allWalks.filter((w) => w.user_id === selectedUserId)
-      : allWalks;
+      ? yearWalks.filter((w) => w.user_id === selectedUserId)
+      : yearWalks;
 
     // Deduplicate joint walks by session_id in combined mode
     const walks = selectedUserId
@@ -188,7 +194,7 @@ export function useInsights(selectedUserId: string | null) {
       monthlyData,
       dowData,
     };
-  }, [allWalks, selectedUserId]);
+  }, [allWalks, selectedUserId, year]);
 
   return { profiles, stats, loading };
 }

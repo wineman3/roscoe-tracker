@@ -76,6 +76,7 @@ export interface UserStats {
   last_walk_date: string | null;
   week_miles: number;
   month_miles: number;
+  longest_walk: number;
 }
 
 // Application types

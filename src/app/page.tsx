@@ -13,6 +13,8 @@ import { MiniCalendar } from "@/components/dashboard/mini-calendar";
 import { BadgeNotification } from "@/components/badges/badge-notification";
 import { StravaConnect } from "@/components/dashboard/strava-connect";
 import { WrappedButton } from "@/components/wrapped/wrapped-button";
+import { YearSelect } from "@/components/ui/year-select";
+import { useSelectedYear } from "@/hooks/use-selected-year";
 import { Button } from "@/components/ui/button";
 import { useEffect } from "react";
 import Image from "next/image";
@@ -20,8 +22,9 @@ import Link from "next/link";
 
 export default function DashboardPage() {
   const { user, loading: authLoading, signOut } = useAuth();
-  const { walks, addWalk, deleteWalk } = useWalks();
-  const { stats, combinedMiles, reload: reloadStats } = useStats();
+  const { year, years, setYear } = useSelectedYear();
+  const { walks, addWalk, deleteWalk } = useWalks(year);
+  const { stats, combinedMiles, allTimeMiles, reload: reloadStats } = useStats(year);
   const { milestones } = useMilestones();
   const { newBadges, loadUserBadges, checkNewBadges, clearNewBadges } =
     useBadges();
@@ -89,21 +92,31 @@ export default function DashboardPage() {
               {user ? "Ready to walk Roscoe?" : "See how far Roscoe has gone!"}
             </p>
           </div>
-          <Link
-            href="/insights"
-            className="text-sm text-text/70 hover:text-text transition-colors whitespace-nowrap flex-shrink-0"
-          >
-            View Insights &rarr;
-          </Link>
+          <div className="flex flex-col items-end gap-3 flex-shrink-0">
+            <YearSelect year={year} years={years} onChange={setYear} />
+            <Link
+              href={years[0] === year ? "/insights" : `/insights?year=${year}`}
+              className="text-sm text-text/70 hover:text-text transition-colors whitespace-nowrap"
+            >
+              View Insights &rarr;
+            </Link>
+          </div>
         </div>
 
-        <CompetitionView stats={stats} currentUserId={user?.id ?? ""} combinedMiles={combinedMiles} />
+        <CompetitionView
+          stats={stats}
+          currentUserId={user?.id ?? ""}
+          combinedMiles={combinedMiles}
+          allTimeMiles={allTimeMiles}
+          year={year}
+          isCurrentYear={year === years[0]}
+        />
 
         {user && <QuickAddWalk userId={user.id} onSubmit={handleWalkSubmit} />}
 
         <DestinationTracker
           milestones={milestones}
-          combinedMiles={combinedMiles}
+          combinedMiles={allTimeMiles}
         />
 
         <MiniCalendar />
