@@ -1,12 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { WrappedStats } from "@/lib/wrapped/compute";
 import s from "./wrapped.module.css";
 import { IntroSlide, MilesSlide, RangeSlide, StreakSlide, TugSlide } from "./slides-a";
 import { BadgesSlide, ClockSlide, MonthsSlide, SummarySlide, TogetherSlide } from "./slides-b";
 import { markWrappedSeen } from "@/lib/wrapped/seen";
+
+/**
+ * Slides are laid out in a frame at least this tall, then scaled down to fit.
+ * Safari's toolbars leave ~630px on an iPhone (the home-screen app gets
+ * ~850), and the slides' fixed-pixel art overlaps or clips below this.
+ */
+const DESIGN_HEIGHT = 760;
 
 /** Full-screen, tap-to-advance story. Slides with nothing to show are skipped. */
 export function WrappedStory({ stats, preview = false, startAt = 0 }: { stats: WrappedStats; preview?: boolean; startAt?: number }) {
@@ -54,9 +61,48 @@ export function WrappedStory({ stats, preview = false, startAt = 0 }: { stats: W
 
   const inverted = slides[index].key === "badges";
 
+  // Fit: measure the visible area, lay out at >= DESIGN_HEIGHT, scale to fit.
+  const phoneRef = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState<{ w: number; h: number; k: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = phoneRef.current;
+    if (!el) return;
+    const measure = () => {
+      const k = Math.min(1, el.clientHeight / DESIGN_HEIGHT);
+      setFit({ w: el.clientWidth / k, h: el.clientHeight / k, k });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Below the slide, Safari shows the stage until its toolbar: paint it the
+  // slide's own color so it reads as one screen, not a black band.
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [slideBg, setSlideBg] = useState<string>();
+  useLayoutEffect(() => {
+    const slide = frameRef.current?.querySelector(`.${s.slide}`);
+    if (slide) setSlideBg(getComputedStyle(slide).backgroundColor);
+  }, [index]);
+
   return (
-    <div className={s.stage} role="dialog" aria-label={`Roscoe Wrapped ${stats.year}`}>
-      <div className={`${s.phone} ${inverted ? s.inverted : ""}`}>
+    <div
+      className={s.stage}
+      role="dialog"
+      aria-label={`Roscoe Wrapped ${stats.year}`}
+      style={slideBg ? ({ "--slide-bg": slideBg } as React.CSSProperties) : undefined}
+    >
+      <div ref={phoneRef} className={`${s.phone} ${inverted ? s.inverted : ""}`}>
+      <div
+        ref={frameRef}
+        className={s.frame}
+        style={
+          fit
+            ? ({ width: fit.w, height: fit.h, transform: `scale(${fit.k})`, "--frame-h": `${fit.h}px` } as React.CSSProperties)
+            : undefined
+        }
+      >
         <div key={slides[index].key}>{slides[index].el(next, replay)}</div>
 
         {index > 0 && <button type="button" className={s.tapPrev} onClick={prev} aria-label="Previous slide" />}
@@ -77,6 +123,7 @@ export function WrappedStory({ stats, preview = false, startAt = 0 }: { stats: W
             PREVIEW · live numbers
           </div>
         )}
+      </div>
       </div>
     </div>
   );
