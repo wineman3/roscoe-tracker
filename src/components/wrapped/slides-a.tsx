@@ -148,7 +148,7 @@ export function RangeSlide({ stats }: P) {
       <p className={s.lead} style={{ fontSize: 15 }}>
         Laid end to end, his walks would reach every city inside the circle, starting from home.
       </p>
-      <div style={{ marginTop: 18, width: "min(100%, calc(100dvh - 330px))", alignSelf: "center", flexShrink: 0, background: "#fff", border: "3px solid #000", boxShadow: "6px 6px 0 #000", borderRadius: 5, overflow: "hidden" }}>
+      <div style={{ marginTop: 18, width: "min(100%, calc(var(--frame-h) - 330px))", alignSelf: "center", flexShrink: 0, background: "#fff", border: "3px solid #000", boxShadow: "6px 6px 0 #000", borderRadius: 5, overflow: "hidden" }}>
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} style={{ display: "block", width: "100%", height: "auto" }} role="img"
           aria-label={`Map of cities within ${fmt(total)} miles of home`}>
           {rings.map((mi) => (

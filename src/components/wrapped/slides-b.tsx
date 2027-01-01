@@ -35,7 +35,7 @@ export function MonthsSlide({ stats }: P) {
       <h1 className={s.display} style={display(38)}>{MONTHS[best]} was Roscoe&apos;s month.</h1>
       <p className={s.lead}>{fmt(max)} miles. He hopped every bar to get there.</p>
       <div style={{ marginTop: 24, background: "#fff", border: "3px solid #000", boxShadow: "6px 6px 0 #000", borderRadius: 5, padding: "54px 9px 10px" }}>
-        <div style={{ position: "relative", height: "min(240px, calc(100dvh - 500px))", minHeight: 140, borderBottom: "3px solid #000" }}>
+        <div style={{ position: "relative", height: "min(240px, calc(var(--frame-h) - 500px))", minHeight: 140, borderBottom: "3px solid #000" }}>
           <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "flex-end", gap: 4 }}>
             {miles.map((m, i) => (
               <div key={i} className={s.growY} style={{
@@ -95,7 +95,7 @@ export function ClockSlide({ stats }: P) {
         {peaks.length === 2 ? `Rush hours: ${hourLabel(peaks[0].i)} and ${hourLabel(peaks[1].i)}.` : `Rush hour: ${hourLabel(first.i)}.`}
       </h1>
       <p className={s.lead}>Breakfast walk, dinner walk. Roscoe runs a tight schedule.</p>
-      <div style={{ margin: "24px auto 0", width: "min(320px, 100%, calc(100dvh - 380px))", aspectRatio: "1", flexShrink: 0, background: "#fff", border: "3px solid #000", borderRadius: "50%", boxShadow: "6px 6px 0 #000", overflow: "hidden" }}>
+      <div style={{ margin: "24px auto 0", width: "min(320px, 100%, calc(var(--frame-h) - 380px))", aspectRatio: "1", flexShrink: 0, background: "#fff", border: "3px solid #000", borderRadius: "50%", boxShadow: "6px 6px 0 #000", overflow: "hidden" }}>
         <svg viewBox="0 0 320 320" style={{ display: "block", width: "100%", height: "100%" }} role="img"
           aria-label={`Walks by hour of day; busiest at ${peaks.map((p) => hourLabel(p.i)).join(" and ")}`}>
           <g className={s.sweep}>
@@ -233,8 +233,10 @@ export function BadgesSlide({ stats }: P) {
               className={`${s.slap} ${s.above}`}
               aria-expanded={open === b.name}
               aria-describedby="badge-explainer"
-              onMouseEnter={() => setOpen(b.name)}
-              onMouseLeave={() => setOpen((o) => (o === b.name ? null : o))}
+              // Hover only for a real mouse: a tap also fires enter, which then
+              // made the click toggle the sticker straight back shut.
+              onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(b.name)}
+              onPointerLeave={(e) => e.pointerType === "mouse" && setOpen((o) => (o === b.name ? null : o))}
               onFocus={() => setOpen(b.name)}
               onClick={() => setOpen((o) => (o === b.name ? null : b.name))}
               style={{
