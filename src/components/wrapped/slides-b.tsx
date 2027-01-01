@@ -219,7 +219,10 @@ export function BadgesSlide({ stats }: P) {
       <p className={s.lead}>
         {counts.map((c) => `${c.name} ${c.n}`).join(", ")}.{close ? " Way too close." : ""}
       </p>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px 14px", marginTop: 26 }}>
+      {/* .above goes on the grid, not the buttons: each sticker's rotate() wrapper
+          starts its own stacking context, which would trap a button's z-index
+          below the story's tap zones. */}
+      <div className={s.above} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px 14px", marginTop: 26 }}>
         {stickers.map((b, i) => (
           <div key={b.name} style={{
             transform: `rotate(${rots[i % rots.length]}deg) ${open === b.name ? "translateY(-4px) scale(1.04)" : ""}`,
