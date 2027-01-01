@@ -64,18 +64,20 @@ export default function DashboardPage() {
         <div className="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <Image src="/icons/cartoon_roscoe.png" alt="Roscoe" width={36} height={36} className="flex-shrink-0" />
-            <h1 className="text-lg sm:text-2xl font-heading text-text whitespace-nowrap">Roscoe Tracker</h1>
+            {/* Signed in, a phone header also holds Wrapped, Strava and Sign Out: there
+                the face alone is the logo, so nothing overlaps. */}
+            <h1 className={`${user ? "sr-only sm:not-sr-only" : ""} text-lg sm:text-2xl font-heading text-text !whitespace-nowrap`}>Roscoe Tracker</h1>
           </div>
           <div className="flex items-center gap-1 flex-shrink-0">
             <WrappedButton takeover />
             {user && <StravaConnect userId={user.id} />}
             {user ? (
-              <Button variant="ghost" onClick={signOut}>
+              <Button variant="ghost" onClick={signOut} className="px-2 sm:px-4">
                 Sign Out
               </Button>
             ) : (
               <Link href="/login">
-                <Button variant="ghost">Sign In</Button>
+                <Button variant="ghost" className="px-2 sm:px-4">Sign In</Button>
               </Link>
             )}
           </div>

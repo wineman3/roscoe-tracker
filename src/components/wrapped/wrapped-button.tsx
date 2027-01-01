@@ -38,7 +38,7 @@ export function WrappedButton({ takeover = false }: { takeover?: boolean }) {
   return (
     <Link
       href={`/wrapped?year=${year}`}
-      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-base border-2 border-border bg-[#ffd23f] px-2.5 py-2 text-sm font-heading text-text shadow-[3px_3px_0_0_#000] transition-all duration-75 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[1px_1px_0_0_#000]"
+      className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-base border-2 border-black bg-[#ffd23f] px-2.5 text-sm font-heading text-text shadow-[3px_3px_0_0_#000] transition-all duration-75 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[1px_1px_0_0_#000]"
       aria-label={`Roscoe Wrapped ${year}`}
     >
       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
